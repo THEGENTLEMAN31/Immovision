@@ -1,0 +1,15 @@
+# .gitignore pour ImmoVision 360
+
+# Dossiers de données lourdes (Interdit sur Git)
+data/raw/images/
+data/raw/texts/
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Jupyter
+.ipynb_checkpoints/
+my_env
+data/
+data/

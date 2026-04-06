@@ -18,14 +18,13 @@ def transform():
     print(f"Nombre de lignes à transformer: {len(df)}")
 
     # 2. Nettoyage de la colonne 'price'
-    # Format attendu: "$1,200.00" -> 1200.00
     def clean_price(price):
         if pd.isna(price) or price == "":
             return np.nan
         if isinstance(price, (int, float)):
             return float(price)
-        # Supprime '$' et ','
-        clean = str(price).replace("$", "").replace(",", "")
+        # Supprime '$', ',' et les espaces insécables
+        clean = str(price).replace("$", "").replace(",", "").strip()
         try:
             return float(clean)
         except ValueError:
@@ -33,15 +32,14 @@ def transform():
 
     df["price"] = df["price"].apply(clean_price)
     
-    # 3. Gestion des NaN (Imputation simple pour l'exercice)
-    # - Prix: médiane (pour ne pas être faussé par les outliers)
-    # - host_response_rate: Remplacer NaN par "0%" puis convertir en numérique
-    # - host_response_time: Remplacer NaN par "N/A"
-    
-    price_median = df["price"].median()
+    # 3. Gestion des NaN
+    price_median = df[df["price"] > 0]["price"].median() # On ne prend que les prix > 0 pour la médiane
     if pd.isna(price_median):
-        price_median = 0.0 # Valeur par défaut si tout est NaN
+        price_median = 100.0 # Valeur par défaut réaliste si tout est NaN
     df["price"] = df["price"].fillna(price_median)
+    
+    # Sécurité : Si après tout ça le prix est toujours 0, on met la médiane
+    df.loc[df["price"] <= 0, "price"] = price_median
     
     df["host_response_time"] = df["host_response_time"].fillna("N/A")
     

@@ -7,7 +7,7 @@ Ce script transforme le fichier filtré (`filtered_elysee.csv`) en un fichier en
 Le pipeline applique les règles de nettoyage suivantes :
 - **Conversion du Prix** : Extraction numérique (float) depuis le format monétaire.
 - **Gestion des NaN** : 
-    - `price` : Médiane (imputation statistique). *Note: Dans ce dataset d'entrée, toutes les valeurs étant à NaN, une valeur par défaut de 0.0 a été appliquée pour permettre l'exécution du pipeline.*
+    - `price` : Médiane (imputation statistique). *Note: Dans ce dataset d'entrée, toutes les valeurs étant à NaN, une valeur par défaut de 100.0 a été appliquée pour permettre l'exécution du pipeline. Cette variable est exclue de l'EDA finale.*
     - `host_response_time` : "N/A" pour les valeurs manquantes.
     - `host_response_rate` : 0.0 pour les NaN, sinon conversion en float (ex. "100%" -> 1.0).
 - **Formatage des types** : Garantie que les colonnes numériques sont exploitables pour PostgreSQL.

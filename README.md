@@ -1,73 +1,76 @@
-# 🛠️ TP Phase 1 : Ingénierie du Data Lake "ImmoVision 360"
+# 🛠️ TP Phase 2 : Du Data Lake au Data Warehouse "ImmoVision 360"
 
 ## Contexte du Projet
-Ce projet consiste à mettre en place la zone "Bronze" (Raw Data) d'un Data Lake dédié à l'analyse de la gentrification du quartier de l'Élysée (Paris) via les données Inside Airbnb. L'objectif est de collecter et certifier la donnée brute de manière reproductible et éthique.
+Ce projet consiste à transformer la "Matière Brute" de la zone Bronze (Data Lake) en une "Intelligence Décisionnelle" dans la zone Silver (Data Warehouse). L'objectif est de filtrer, nettoyer, enrichir via l'IA et charger les données dans PostgreSQL pour permettre des analyses avancées pour la Ville de Paris.
 
 ## Structure du Répertoire
 L'arborescence physique du projet suit une hiérarchie stricte et standardisée :
 ```text
 /ImmoVision360_DataLake
 ├── /data
-│   └── /raw
-│       ├── /tabular
-│       │   ├── listings.csv          # Données des annonces (Source)
-│       │   └── reviews.csv           # Historique des commentaires (Source)
-│       ├── /images                 # Pixels redimensionnés (Généré)
-│       └── /texts                  # Corpus textuel par annonce (Généré)
+│   ├── /raw                 # Zone "Bronze" (Inchangée)
+│   │   ├── /tabular         # listings.csv, reviews.csv
+│   │   ├── /images          # [ID].jpg
+│   │   └── /texts           # [ID].txt
+│   └── /processed           # Zone "Silver" (NOUVEAU)
+│       ├── filtered_elysee.csv     # Généré par 04_extract.py
+│       └── transformed_elysee.csv  # Généré par 05_transform.py
 ├── /scripts
-│   ├── 00_data.ipynb               # Exploration initiale
-│   ├── 01_ingestion_images.py      # Ingestion et traitement des images
-│   ├── 02_ingestion_textes.py      # Ingestion et nettoyage NLP
-│   └── 03_sanity_check.py          # Audit et contrôle qualité
-├── .gitignore                      # Exclusion des données lourdes
-└── README.md                       # Documentation technique
+│   ├── 01_ingestion_images.py      # Phase 1
+│   ├── 02_ingestion_textes.py      # Phase 1
+│   ├── 03_sanity_check.py          # Phase 1
+│   ├── 04_extract.py               # Filtrage & Sélection (Pandas)
+│   ├── 05_transform.py             # Nettoyage & IA Scores
+│   └── 06_load.py                  # Injection PostgreSQL (SQLAlchemy)
+├── .env                            # Configuration DB (DB_USER, DB_PASSWORD)
+├── .env.example                    # Exemple de configuration
+├── .gitignore                      # Exclusion des données lourdes et secrets
+├── README_DATALAKE.md              # Description de l'architecture
+├── README_EXTRACT.md               # Justification des features
+├── README_DATAPROFILIING.md        # Audit du fichier filtré
+├── README_TRANSFORM.md             # Documentation des transformations
+├── README_LOAD.md                  # Documentation du chargement SQL
+└── README.md                       # Documentation du Pipeline
 ```
 
 ## Notice d'Exécution
-Pour reproduire l'ingestion de la donnée, suivez ces étapes :
 
-1.  **Prérequis :**
-    Installez les bibliothèques nécessaires :
+### 1. Prérequis
+Installez les bibliothèques nécessaires dans votre environnement virtuel :
+```bash
+pip install pandas numpy sqlalchemy psycopg2-binary python-dotenv Pillow requests
+```
+
+### 2. Configuration
+Créez un fichier `.env` à la racine (voir `.env.example`) avec vos identifiants PostgreSQL (Docker) :
+```text
+DB_USER=postgres
+DB_PASSWORD=votre_mot_de_passe
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=immovision_db
+```
+
+### 3. Lancement du Pipeline ETL (Phase 2)
+
+1.  **Extraction :** Filtre le quartier Élysée et sélectionne les colonnes stratégiques.
     ```bash
-    pip install pandas requests Pillow
+    python scripts/04_extract.py
+    ```
+2.  **Transformation :** Nettoie les données et génère des scores IA (Standardization & Neighborhood Impact).
+    ```bash
+    python scripts/05_transform.py
+    ```
+3.  **Chargement :** Injecte les données Silver dans PostgreSQL (table `elysee_listings_silver`).
+    ```bash
+    python scripts/06_load.py
     ```
 
-2.  **Lancement du script 1 (Images) :**
-    Télécharge, redimensionne (320x320) et enregistre les images pour le quartier "Élysée".
-    ```bash
-    python scripts/01_ingestion_images.py
-    ```
+## Hypothèses Métiers (Phase 2)
+- **Économique :** Analyse de la concentration des biens via `calculated_host_listings_count`.
+- **Sociale :** Analyse du lien social via le NLP et les taux de réponse.
+- **Visuelle :** Analyse de la standardisation des logements via la Vision par ordinateur.
 
-3.  **Lancement du script 2 (Textes) :**
-    Regroupe et nettoie les commentaires par annonce au format `.txt`.
-    ```bash
-    python scripts/02_ingestion_textes.py
-    ```
-
-4.  **Lancement du script 3 (Audit) :**
-    Vérifie la cohérence du Data Lake et génère le rapport d'audit.
-    ```bash
-    python scripts/03_sanity_check.py
-    ```
-
-## Audit des Données (Résultats du Sanity Check)
-*Note : Ces résultats dépendent de l'exécution complète des scripts sur votre machine locale.*
-
-- **Total annonces CSV (Quartier Élysée) :** À renseigner après exécution (env. 1650)
-- **Total images téléchargées :** À renseigner (Ex: 1580)
-- **Taux de complétion (Images) :** À renseigner (Ex: 95.7%)
-- **Fichiers textes générés :** À renseigner
-
-## Analyse des Pertes (Déperdition)
-Dans tout pipeline d'ingestion Big Data, une déperdition est possible entre le catalogue théorique (CSV) et le stockage physique. Voici les raisons techniques identifiées pour notre projet :
-- **Liens morts (Erreur 404) :** Airbnb change fréquemment les URLs de ses images, rendant certains liens obsolètes.
-- **Blocages Serveur :** Malgré le `rate-limiting` et le `User-Agent`, certains serveurs de cache CDN peuvent limiter l'accès.
-- **Annonces sans avis :** Pour les textes, certaines annonces n'ont aucun commentaire dans `reviews.csv`, ce qui est normal pour des biens récents.
-- **Filtrage Éthique :** Seules les annonces géographiquement situées à "Élysée" sont conservées pour limiter l'empreinte de stockage.
-
-## Audit Éthique et Légal
-Notre démarche respecte les 4 Règles d'Or de la Courtoisie Numérique :
-- **Identification :** Utilisation d'un User-Agent explicite.
-- **Rate Limiting :** Pause de 0.5s entre chaque appel pour ne pas saturer les serveurs d'Airbnb.
-- **Idempotence :** Vérification de l'existence locale avant tout téléchargement pour éviter les requêtes inutiles.
-- **Conformité :** Utilisation de données Open Data Inside Airbnb (Creative Commons).
+## Idempotence et Sécurité
+- Le pipeline est **idempotent** : vous pouvez relancer chaque script sans corrompre les données ou créer des doublons.
+- Les **secrets** sont protégés via `.env` et exclus de Git via `.gitignore`.

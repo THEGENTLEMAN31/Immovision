@@ -12,7 +12,7 @@ L'arborescence physique du projet suit une hiérarchie stricte et standardisée 
 │   │   ├── /tabular         # listings.csv, reviews.csv
 │   │   ├── /images          # [ID].jpg
 │   │   └── /texts           # [ID].txt
-│   └── /processed           # Zone "Silver" (NOUVEAU)
+│   └── /processed           # Zone "Silver"
 │       ├── filtered_elysee.csv     # Généré par 04_extract.py
 │       └── transformed_elysee.csv  # Généré par 05_transform.py
 ├── /scripts
@@ -22,12 +22,15 @@ L'arborescence physique du projet suit une hiérarchie stricte et standardisée 
 │   ├── 04_extract.py               # Filtrage & Sélection (Pandas)
 │   ├── 05_transform.py             # Nettoyage & IA Scores
 │   └── 06_load.py                  # Injection PostgreSQL (SQLAlchemy)
+├── EDA.ipynb                        # Notebook d'Analyse Exploratoire
+├── rapport_final_Mairie.md          # Rapport de synthèse (à exporter en PDF)
+├── requirements.txt                 # Dépendances Python
 ├── .env                            # Configuration DB (DB_USER, DB_PASSWORD)
 ├── .env.example                    # Exemple de configuration
 ├── .gitignore                      # Exclusion des données lourdes et secrets
 ├── README_DATALAKE.md              # Description de l'architecture
 ├── README_EXTRACT.md               # Justification des features
-├── README_DATAPROFILIING.md        # Audit du fichier filtré
+├── README_DATAPROFILING.md        # Audit du fichier filtré
 ├── README_TRANSFORM.md             # Documentation des transformations
 ├── README_LOAD.md                  # Documentation du chargement SQL
 └── README.md                       # Documentation du Pipeline
@@ -38,7 +41,7 @@ L'arborescence physique du projet suit une hiérarchie stricte et standardisée 
 ### 1. Prérequis
 Installez les bibliothèques nécessaires dans votre environnement virtuel :
 ```bash
-pip install pandas numpy sqlalchemy psycopg2-binary python-dotenv Pillow requests
+pip install -r requirements.txt
 ```
 
 ### 2. Configuration
